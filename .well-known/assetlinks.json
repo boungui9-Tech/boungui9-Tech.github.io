@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.boungui9_tech.twa",
+        "sha256_cert_fingerprints": ["50:3C:42:39:E0:73:96:16:B1:25:54:B1:82:24:35:A2:D0:F7:23:24:42:FB:18:8C:FB:8C:CF:DF:F5:EA:C3:2E"]
+      }
+    }]
