@@ -1,0 +1,44 @@
+{
+ "Culture générale": [
+  "Qui a écrit « Les Misérables » ?|Victor Hugo|Émile Zola|Molière|Albert Camus",
+  "Combien de côtés a un hexagone ?|6|5|7|8",
+  "Combien de joueurs par équipe au football sur le terrain ?|11|9|10|12",
+  "Quelle est la planète la plus proche du Soleil ?|Mercure|Vénus|Mars|La Terre"
+ ],
+ "Histoire": [
+  "En quelle année le Tchad est-il devenu indépendant ?|1960|1958|1962|1975",
+  "En quelle année a commencé la Révolution française ?|1789|1689|1804|1848",
+  "En quelle année s’est terminée la Seconde Guerre mondiale ?|1945|1918|1939|1950",
+  "Qui fut le premier président du Tchad ?|François Tombalbaye|Félix Malloum|Hissène Habré|Goukouni Weddeye"
+ ],
+ "Géographie": [
+  "Quelle est la capitale du Tchad ?|N’Djaména|Moundou|Abéché|Sarh",
+  "Quel est le plus grand océan ?|Pacifique|Atlantique|Indien|Arctique",
+  "Sur quel continent se trouve le Brésil ?|Amérique du Sud|Afrique|Asie|Europe",
+  "Quel pays borde le Tchad au nord ?|La Libye|Le Niger|Le Soudan|Le Cameroun"
+ ],
+ "Biologie": [
+  "Quel organite produit la majorité de l’ATP ?|La mitochondrie|Le ribosome|L’appareil de Golgi|Le lysosome",
+  "Combien de chromosomes compte une cellule somatique humaine ?|46|23|44|48",
+  "Quelle base remplace la thymine dans l’ARN ?|L’uracile|L’adénine|La guanine|La cytosine",
+  "Quel gaz les plantes absorbent-elles pour la photosynthèse ?|Le dioxyde de carbone|L’oxygène|L’azote|L’hydrogène"
+ ],
+ "Pharmacologie": [
+  "Quel est l’antidote d’un surdosage en paracétamol ?|N-acétylcystéine|Naloxone|Flumazénil|Atropine",
+  "Quel est l’antagoniste des opioïdes ?|Naloxone|Protamine|Vitamine K|Flumazénil",
+  "Quel est l’antidote de l’héparine non fractionnée ?|Sulfate de protamine|Vitamine K|Naloxone|Atropine",
+  "L’amoxicilline appartient à quelle famille ?|Bêta-lactamines|Macrolides|Aminosides|Quinolones"
+ ],
+ "Hématologie": [
+  "Quelle cellule transporte l’oxygène ?|L’érythrocyte|Le lymphocyte|La plaquette|Le monocyte",
+  "Quelle est la durée de vie moyenne d’un globule rouge ?|120 jours|10 jours|30 jours|1 an",
+  "Quelle carence donne typiquement une anémie microcytaire ?|Le fer|La vitamine B12|Les folates|La vitamine C",
+  "Quelles cellules interviennent en premier dans l’hémostase primaire ?|Les plaquettes|Les érythrocytes|Les lymphocytes|Les éosinophiles"
+ ],
+ "Immunologie": [
+  "Quelles cellules produisent les anticorps ?|Les plasmocytes|Les neutrophiles|Les plaquettes|Les érythrocytes",
+  "Quelle immunoglobuline traverse le placenta ?|IgG|IgM|IgA|IgE",
+  "Quelle immunoglobuline est associée aux allergies ?|IgE|IgG|IgA|IgD",
+  "Quels lymphocytes le VIH cible-t-il principalement ?|T CD4+|T CD8+|B|NK"
+ ]
+}

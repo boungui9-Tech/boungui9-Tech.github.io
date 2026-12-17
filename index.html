@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Grand Quiz</title><link rel="manifest" href="manifest.json">
+<style>body{margin:0 auto;max-width:34rem;padding:1rem;background:#e8eefc;color:#17214d;font:1.05rem/1.5 system-ui}button{display:block;width:100%;margin:.6rem 0;padding:.9rem;border:2px solid #bcc8ee;border-radius:.8rem;background:#fff;color:inherit;font:inherit}.ok{background:#c6efd4}.no{background:#ffd0d3}</style>
+<h1>Le Grand Quiz</h1><main id="a">Chargement…</main><script>
+const a=document.getElementById("a");let D;
+const mix=t=>[...t].sort(()=>Math.random()-.5);
+function el(g,t,f){const e=document.createElement(g);e.textContent=t;if(f)e.onclick=f;a.append(e);return e}
+function menu(){a.textContent="";el("h2","Choisissez une section");for(const s in D)el("button",s+" ("+D[s].length+")",()=>play(s,mix(D[s]),0,0))}
+function play(s,q,i,n){a.textContent="";
+if(i==q.length){el("h2",s+" : "+n+" / "+q.length);el("button","Rejouer",()=>play(s,mix(q),0,0));el("button","Sections",menu);return}
+const [t,good,...bad]=q[i].split("|");el("p","Question "+(i+1)+" / "+q.length);el("h2",t);
+const B=mix([good,...bad]).map(r=>{const b=el("button",r,()=>{B.forEach(x=>{x.disabled=true;if(x.textContent==good){x.className="ok";x.textContent+=" ✓"}});if(r==good)n++;else{b.className="no";b.textContent+=" ✗"}el("button","Continuer",()=>play(s,q,i+1,n))});return b});
+el("button","Sections",menu)}
+function load(){return fetch("questions.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;menu()}).catch(()=>{if(!D)a.textContent="Connectez-vous à internet pour le premier lancement."})}
+load();addEventListener("online",load);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></html>
