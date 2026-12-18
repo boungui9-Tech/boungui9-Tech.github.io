@@ -1,16 +1,104 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Le Grand Quiz</title><link rel="manifest" href="manifest.json">
-<style>body{margin:0 auto;max-width:34rem;padding:1rem;background:#e8eefc;color:#17214d;font:1.05rem/1.5 system-ui}button{display:block;width:100%;margin:.6rem 0;padding:.9rem;border:2px solid #bcc8ee;border-radius:.8rem;background:#fff;color:inherit;font:inherit}.ok{background:#c6efd4}.no{background:#ffd0d3}</style>
-<h1>Le Grand Quiz</h1><main id="a">Chargement…</main><script>
-const a=document.getElementById("a");let D;
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Grand Quiz</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3a49d6">
+<style>
+:root{--bg:#e8eefc;--card:#fff;--ink:#17214d;--accent:#3a49d6;--on:#fff;--ok:#c6efd4;--no:#ffd0d3;--line:#bcc8ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10142b;--card:#1b2142;--ink:#eef0ff;--accent:#9aa6ff;--on:#10142b;--ok:#1d5537;--no:#6b2631;--line:#353e70}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:36rem;padding:1rem;background:var(--bg);color:var(--ink);font:1.05rem/1.5 system-ui,sans-serif}
+h1{margin:.2rem 0 1rem}h2{line-height:1.3}
+button{display:block;width:100%;margin:.55rem 0;padding:.85rem 1rem;text-align:left;border:2px solid var(--line);border-radius:.8rem;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+button:disabled{cursor:default}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--on);text-align:center;font-weight:700}
+button.mode{text-align:center;font-weight:700}
+small{opacity:.75}
+progress{width:100%;height:.6rem;accent-color:var(--accent)}
+.timer{font-weight:700;margin:.4rem 0}
+.rev{background:var(--card);border-radius:.8rem;padding:.7rem 1rem;margin:.5rem 0}
+</style>
+</head>
+<body>
+<h1>Le Grand Quiz</h1>
+<main id="a" aria-live="polite">Chargement…</main>
+<script>
+const a=document.getElementById("a");
+const LEN=20, SEC=30;
+let D=null, st={}, exam=false, timer=null;
 const mix=t=>[...t].sort(()=>Math.random()-.5);
-function el(g,t,f){const e=document.createElement(g);e.textContent=t;if(f)e.onclick=f;a.append(e);return e}
-function menu(){a.textContent="";el("h2","Choisissez une section");for(const s in D)el("button",s+" ("+D[s].length+")",()=>play(s,mix(D[s]),0,0))}
-function play(s,q,i,n){a.textContent="";
-if(i==q.length){el("h2",s+" : "+n+" / "+q.length);el("button","Rejouer",()=>play(s,mix(q),0,0));el("button","Sections",menu);return}
-const [t,good,...bad]=q[i].split("|");el("p","Question "+(i+1)+" / "+q.length);el("h2",t);
-const B=mix([good,...bad]).map(r=>{const b=el("button",r,()=>{B.forEach(x=>{x.disabled=true;if(x.textContent==good){x.className="ok";x.textContent+=" ✓"}});if(r==good)n++;else{b.className="no";b.textContent+=" ✗"}el("button","Continuer",()=>play(s,q,i+1,n))});return b});
-el("button","Sections",menu)}
-function load(){return fetch("questions.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;menu()}).catch(()=>{if(!D)a.textContent="Connectez-vous à internet pour le premier lancement."})}
-load();addEventListener("online",load);
+function loadStats(){try{st=JSON.parse(localStorage.getItem("stats")||"{}")}catch(e){st={}}}
+function saveStats(){try{localStorage.setItem("stats",JSON.stringify(st))}catch(e){}}
+function el(tag,text,fn,cls){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;if(cls)e.className=cls;a.append(e);return e}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+
+function menu(){
+  stopTimer();a.textContent="";
+  el("button",exam?"Mode : examen (30 s par question)":"Mode : entraînement (sans chrono)",()=>{exam=!exam;menu()},"mode");
+  el("h2","Choisissez une section");
+  const all=[];
+  for(const s in D){
+    D[s].forEach(q=>all.push(q));
+    const b=st[s]?" · meilleur : "+st[s].best+" %":"";
+    el("button",s+" ("+D[s].length+")"+b,()=>play(s,D[s]));
+  }
+  el("button","Toutes les sections mélangées ("+all.length+")",()=>play("Mélange",all),"go");
+  el("p",LEN+" questions tirées au hasard à chaque partie.").style.opacity=.75;
+  if(Object.keys(st).length)el("button","Effacer mes scores",()=>{st={};saveStats();menu()});
+}
+
+function play(title,pool){
+  const q=mix(pool).slice(0,LEN);let i=0,n=0;const wrong=[];
+  function ask(){
+    stopTimer();a.textContent="";
+    if(i>=q.length)return end();
+    const [t,good,...bad]=q[i].split("|");
+    const p=el("progress","");p.max=q.length;p.value=i;
+    el("small","Question "+(i+1)+" sur "+q.length+" · score : "+n);
+    let tm=null,left=SEC;
+    if(exam){tm=el("div","⏱ "+left+" s",null,"timer");
+      timer=setInterval(()=>{left--;tm.textContent="⏱ "+left+" s";if(left<=0)answer(null)},1000)}
+    el("h2",t);
+    const btns=mix([good,...bad]).map(r=>el("button",r,()=>answer(r,r)));
+    function answer(r,pick){
+      stopTimer();
+      let hit=null;
+      btns.forEach(b=>{b.disabled=true;if(b.textContent===good){b.classList.add("ok");b.textContent+=" ✓"}
+        if(pick!==undefined&&pick!==null&&b.textContent===pick&&pick!==good){b.classList.add("no");b.textContent+=" ✗"}});
+      if(r===good)n++;else wrong.push([t,good]);
+      if(r===null)el("p","Temps écoulé.");
+      el("button",i<q.length-1?"Question suivante":"Voir mon score",()=>{i++;ask()},"go").focus();
+    }
+  }
+  ask();
+  function end(){
+    a.textContent="";
+    const pct=Math.round(100*n/q.length);
+    const o=st[title]||{best:0};
+    st[title]={best:Math.max(o.best,pct),last:pct};saveStats();
+    el("h2",title+" : "+n+" / "+q.length+" ("+pct+" %)");
+    el("p",pct>=80?"Excellent !":pct>=50?"Bien joué, continuez !":"Continuez à réviser, vous allez progresser.");
+    el("p","Meilleur score : "+st[title].best+" %");
+    if(wrong.length){el("h2","À revoir");
+      wrong.forEach(w=>{const d=document.createElement("div");d.className="rev";
+        const b=document.createElement("b");b.textContent=w[0];d.append(b,document.createElement("br"),"Réponse : "+w[1]);a.append(d)})}
+    el("button","Rejouer",()=>play(title,pool),"go");
+    el("button","Retour aux sections",menu);
+  }
+}
+
+function start(){
+  loadStats();
+  fetch("questions.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;menu()})
+  .catch(()=>{if(!D)a.textContent="Connectez-vous à internet pour le premier lancement."});
+}
+start();
+addEventListener("online",()=>{if(!D||document.querySelector("h2")?.textContent==="Choisissez une section")start()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-</script></html>
+</script>
+</body>
+</html>
