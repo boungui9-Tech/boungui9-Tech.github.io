@@ -22,6 +22,7 @@ button:disabled{cursor:default}
 button.ok{background:var(--ok)}button.no{background:var(--no)}
 button.go{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:var(--on);text-align:center;font-weight:700}
 button.mode{text-align:center;font-weight:700}
+.expl{margin:.7rem 0;padding:.8rem 1rem;border-left:4px solid var(--accent);border-radius:.8rem;background:var(--card);box-shadow:var(--shadow)}
 small{opacity:.75}
 button.back{display:inline-flex;align-items:center;gap:.4rem;width:auto;margin:0 0 .8rem;padding:.55rem 1rem;font-weight:700}
 progress{width:100%;height:.6rem;border-radius:1rem;overflow:hidden;accent-color:var(--accent)}
@@ -62,7 +63,7 @@ function play(title,pool){
   function ask(){
     stopTimer();a.textContent="";
     if(i>=q.length)return end();
-    const [t,good,...bad]=q[i].split("|");
+    const [t,good,b1,b2,b3,ex]=q[i].split("|"),bad=[b1,b2,b3];
     el("button","← Menu",menu,"back");
     const p=el("progress","");p.max=q.length;p.value=i;
     el("small","Question "+(i+1)+" sur "+q.length+" · score : "+n);
@@ -76,8 +77,9 @@ function play(title,pool){
       let hit=null;
       btns.forEach(b=>{b.disabled=true;if(b.textContent===good){b.classList.add("ok");b.textContent+=" ✓"}
         if(pick!==undefined&&pick!==null&&b.textContent===pick&&pick!==good){b.classList.add("no");b.textContent+=" ✗"}});
-      if(r===good)n++;else wrong.push([t,good]);
+      if(r===good)n++;else wrong.push([t,good,ex]);
       if(r===null)el("p","Temps écoulé.");
+      if(ex)el("p","💡 "+ex,null,"expl");
       el("button",i<q.length-1?"Question suivante":"Voir mon score",()=>{i++;ask()},"go").focus();
     }
   }
@@ -93,7 +95,7 @@ function play(title,pool){
     el("p","Meilleur score : "+st[title].best+" %");
     if(wrong.length){el("h2","À revoir");
       wrong.forEach(w=>{const d=document.createElement("div");d.className="rev";
-        const b=document.createElement("b");b.textContent=w[0];d.append(b,document.createElement("br"),"Réponse : "+w[1]);a.append(d)})}
+        const b=document.createElement("b");b.textContent=w[0];d.append(b,document.createElement("br"),"Réponse : "+w[1]);if(w[2]){d.append(document.createElement("br"));const s=document.createElement("small");s.textContent="💡 "+w[2];s.style.opacity=.9;d.append(s)}a.append(d)})}
     el("button","Rejouer",()=>play(title,pool),"go");
     el("button","Retour aux sections",menu);
   }
